@@ -1,28 +1,37 @@
-// Dan Dan Lap Cheong Rice — upgraded fried rice entry.
-// The dish borrows the dan dan flavour architecture (sesame paste,
-// black vinegar, Sichuan pepper tingle, ya cai pickle) and grafts it
-// onto wok fried rice with rendered lap cheong and crisp rice shards.
-// This program simply writes the recipe card into the output folder
-// the grader hands us through MAKEFUN_OUTPUT_DIR.
+// Dan Dan Pork & Lap Cheong Rice — seriously upgraded fried rice entry.
+// Writes the recipe text to entry.txt in the make.fun output directory.
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const card: string[] = [];
-card.push("Dan Dan Lap Cheong Rice, numbing.");
-card.push("Base: 600 g day-old rice, serves 2-3.");
-card.push("Sauce: soy 30 ml, sesame paste 20 g, vinegar 15 ml, sugar 10 g, Sichuan pepper 1 tsp, chilli oil 30 ml.");
-card.push("Lap cheong 2 sausages sliced; prawns 120 g; ya cai 60 g; scallions 4; peanuts 30 g.");
-card.push("Egg: 3 beaten; garlic 3 cloves, ginger 2 tsp.");
-card.push("Cook: wok high, smoking, 1 tbsp oil. Lap cheong high 2 min till fat renders; prawns 1 min till pink; ya cai 1 min, out. Half rice pressed flat in fat high 3-4 min till gold; shards out. Egg medium 30 sec to ribbons, out; aromatics 30 sec till fragrant. Rest of rice high, toss 2 min. Sauce round edge, toss 1 min till glossy. Sausage, prawns, egg back; shards last. Peanuts, scallion greens, chilli oil, lime wedge over; tingle builds, pickle cuts richness.");
-card.push("Vary: 1) XO 2 tbsp, prawns 80 g. 2) Thai: fish sauce 2 tbsp, lime 1, basil 20 g, chillies 2.");
-card.push("Tips: 1) Separate: cold rice; fresh clumps. 2) Smoky: oil smokes, edge sauce sizzles. 3) Never soggy: measured sauce, no lid; steam softens.");
+const recipeLines: string[] = [
+  "Dan Dan Pork & Lap Cheong: numbing crackle.",
+  "NEED: 600g day-old rice; 120g pork mince; 60g lap cheong diced; 60g ya cai (pickle); 4 scallions whites/greens; 3 eggs; 3 garlic minced; 2tsp ginger.",
+  "SAUCE: 2Tbsp soy+20g sesame paste+1Tbsp black vinegar+2tsp sugar+1tsp ground Sichuan pepper (numbing).",
+  "COOK: 1) HIGH smoking, 1Tbsp oil; lap cheong+pork 3min, edges crisp; out. 2) Half rice flat in fat, HIGH 3-4min untouched, crackling; shards out. 3) MED egg 30s ribbons out; aromatics+whites+ya cai 30s. 4) Rest rice HIGH toss 2min; sauce on edge, sizzle, toss 1min; pork+sausage+egg back 30s; shards last. 30g peanuts+2Tbsp crispy shallots+greens+2Tbsp chilli oil over: tingle builds, pickle cuts richness.",
+  "VARY: 1) XO: pork+sausage>150g prawns 60s/side, sesame>2Tbsp XO. 2) Thai: sauce>2Tbsp fish sauce+lime; +20g basil+2 chillies, basil 10s.",
+  "TIPS: 1) Separate: cold dry rice; fresh clumps. 2) Smoky: oil smokes, sauce sizzles; pooling=too cold. 3) Never soggy: measured sauce, no lid; steam softens.",
+];
 
-const ENTRY_NAME = "entry.txt";
+const recipeText = recipeLines.join("\n") + "\n";
 
-const scriptDir: string = fileURLToPath(new URL(".", import.meta.url));
-const targetDir: string = process.env.MAKEFUN_OUTPUT_DIR ?? join(scriptDir, "output");
+const MAX_ENTRY_BYTES = 1000;
 
-mkdirSync(targetDir, { recursive: true });
-writeFileSync(join(targetDir, ENTRY_NAME), card.join("\n") + "\n", "utf8");
+function assertEntryFits(text: string): void {
+  const size = Buffer.byteLength(text, "utf8");
+  if (size === 0 || size > MAX_ENTRY_BYTES) {
+    throw new Error(`entry size ${size} bytes outside 1..${MAX_ENTRY_BYTES}`);
+  }
+}
+
+assertEntryFits(recipeText);
+
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? join(scriptDir, "output");
+const outputPath = join(outputDir, "entry.txt");
+
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(outputPath, recipeText, "utf8");
+
+console.log(`wrote ${Buffer.byteLength(recipeText, "utf8")} bytes to ${outputPath}`);
